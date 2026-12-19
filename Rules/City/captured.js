@@ -11,6 +11,7 @@ const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
+const Transferred_1 = require("@civ-clone/core-city/Rules/Transferred");
 const cityStatus_2 = require("@civ-clone/base-city-happiness-status/lib/cityStatus");
 const isHuman_1 = require("@civ-clone/civ1-difficulty/isHuman");
 const getRules = (pendingEffects = core_pending_effect_1.instance, clientRegistry = ClientRegistry_1.instance, playerGovernmentRegistry = PlayerGovernmentRegistry_1.instance, turn = Turn_1.instance) => [
@@ -33,6 +34,9 @@ const getRules = (pendingEffects = core_pending_effect_1.instance, clientRegistr
         !playerGovernmentRegistry
             .getByPlayer(capturingPlayer)
             .is(Governments_1.Republic, Governments_1.Democracy)), new Effect_1.default((city) => (0, cityStatus_1.imposeCapturedDisorder)(city, turn.value(), pendingEffects))),
+    // Nor does one handed over as it stands, in a civil war or on a deal: its people's disorder was with its last owner,
+    //  and would count as a turn of it for its new one's government.
+    new Transferred_1.default('civ1-city-happiness:city/transferred/forget-status', new Priorities_1.High(), new Effect_1.default((city) => (0, cityStatus_2.forgetCityStatuses)(city, [cityStatus_1.CIVIL_DISORDER, cityStatus_1.LEADER_CELEBRATION], pendingEffects))),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;
