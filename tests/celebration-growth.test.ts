@@ -28,6 +28,7 @@ import PlayerGovernment from '@civ-clone/core-government/PlayerGovernment';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import Yield from '@civ-clone/core-yield/Yield';
 import cityGrow from '@civ-clone/civ1-city/Rules/City/grow';
+import growthCost from '@civ-clone/civ1-city/Rules/City/growth-cost';
 import cityImprovementGrow from '@civ-clone/civ1-city-improvement/Rules/City/grow';
 import { expect } from 'chai';
 import turnStart from '../Rules/Player/turn-start';
@@ -71,7 +72,7 @@ const setUp = ({
   game.playerGovernments.register(playerGovernment);
   game.cityGrowth.register(cityGrowth);
 
-  // civ1-city's own `Grow` rules that empty the store, set the next size's cost and announce the growth, and
+  // civ1-city's own `Grow` rules that empty the store, set the next size's cost (by its `Cost` rule) and announce the growth, and
   //  civ1-city-improvement's that half-fill the store with a Granary and hold a city back without an Aqueduct, so the
   //  store is checked against the real ones. The rest put a citizen to work, which needs a world.
   game.rules.register(
@@ -89,6 +90,7 @@ const setUp = ({
         'civ1-city:city/grow/emit',
       ].includes(rule.id() as string)
     ),
+    ...growthCost(game.difficulty, game.clients),
     ...cityImprovementGrow(game.cityImprovements)
   );
 
